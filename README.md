@@ -6,14 +6,6 @@ acts as a Thread router. It must stay on mains or USB power.
 
 Part of the [c5-otbr](https://github.com/l0cut15/c5-otbr) project (see its spec, "ESP32-C6 router builds").
 
-## Pinned versions
-
-| Component | Pin |
-| --- | --- |
-| esp-matter | `release/v1.6.1` @ `af09616d` (submodule `esp-matter/`) |
-| connectedhomeip | `0998b87d` (pinned by esp-matter) |
-| ESP-IDF | `v6.0.2` @ `7101770d` (submodule `esp-idf/`). esp-matter 1.6.1 recommends it. Same IDF as the rest of the project |
-
 ## Firmware
 
 - Based on esp-matter `examples/light` (extended colour light). Home shows it as a light, and its
@@ -70,6 +62,23 @@ Consequences:
   needs your Home or a factory reset (hold BOOT for 5 s).
 - Per-device codes would need a factory-data partition generated with `esp-matter-mfg-tool`. It is not done;
   it would still use the test certificate.
+
+## Dependencies
+
+Every dependency is pinned, so a fresh clone builds the same firmware:
+
+| Dependency | Pinned by | Version |
+| --- | --- | --- |
+| ESP-IDF | git submodule `esp-idf/` | v6.0.2 (`7101770d`) |
+| OpenThread, NimBLE, lwIP, mbedTLS | bundled with ESP-IDF | as shipped in v6.0.2 |
+| esp-matter | git submodule `esp-matter/` | `release/v1.6.1` @ `af09616d` |
+| connectedhomeip (Matter SDK) | esp-matter's own submodule | `0998b87d` (the commit esp-matter 1.6.1 pins) |
+| Registry components (`espressif/button`, `espressif/led_strip`, `espressif/mdns`, …) | `app/dependencies.lock` (IDF Component Manager) | exact versions in the lock file |
+| Python | `uv` | 3.12. connectedhomeip's pip constraints do not resolve on 3.13 or later |
+
+To update a dependency, change the submodule commit or run
+`scripts/clean-env.sh idf.py -C app update-dependencies`. Rebuild, then commit the new `dependencies.lock` with the
+change.
 
 ## Build and flash
 

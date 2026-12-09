@@ -12,7 +12,6 @@ build/
 app/sdkconfig
 app/sdkconfig.old
 app/managed_components/
-app/dependencies.lock
 
 # Python, logs
 __pycache__/
