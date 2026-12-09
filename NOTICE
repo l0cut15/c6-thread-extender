@@ -1,0 +1,22 @@
+c6-thread-extender
+Copyright 2026 c6-thread-extender contributors
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This project includes or builds on the following third-party software.
+
+esp-matter (https://github.com/espressif/esp-matter), Apache-2.0
+  Copyright Espressif Systems (Shanghai) CO LTD
+  - app/ is derived from examples/light. The example's own files are Public Domain / CC0; app_main.cpp is modified.
+  - boards/xiao_esp32c6/ is derived from device_hal/device/esp32c6_devkit_c (Apache-2.0) and modified.
+  - app/main/certification_declaration/ is esp-matter's test certification declaration (development use only).
+  - Referenced as a git submodule (esp-matter/), which in turn pins connectedhomeip (Apache-2.0).
+
+ESP-IDF (https://github.com/espressif/esp-idf), Apache-2.0
+  Copyright Espressif Systems (Shanghai) CO LTD
+  Referenced as a git submodule (esp-idf/). ESP-IDF bundles third-party components under their own licences,
+  including OpenThread (BSD-3-Clause), NimBLE (Apache-2.0), lwIP (BSD-3-Clause) and mbedTLS (Apache-2.0).
+  Firmware images built from this repository contain those components.
+
+Modified files carry a "Modified for c6-thread-extender" notice, as required by section 4(b) of the Apache License 2.0.
+The device uses the Matter SDK's test attestation credentials (VID 0xFFF1) and is not a certified Matter product.

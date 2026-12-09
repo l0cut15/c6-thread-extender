@@ -1,0 +1,9 @@
+[submodule "esp-idf"]
+	path = esp-idf
+	url = https://github.com/espressif/esp-idf.git
+	shallow = true
+[submodule "esp-matter"]
+	path = esp-matter
+	url = https://github.com/espressif/esp-matter.git
+	branch = release/v1.6.1
+	shallow = true

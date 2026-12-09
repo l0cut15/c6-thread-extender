@@ -1,0 +1,20 @@
+# Secrets: never commit
+.env
+.env.*
+*.local
+*.key
+*.secret
+
+# Build outputs
+build/
+**/build/
+.cache/
+app/sdkconfig
+app/sdkconfig.old
+app/managed_components/
+app/dependencies.lock
+
+# Python, logs
+__pycache__/
+.venv/
+*.log

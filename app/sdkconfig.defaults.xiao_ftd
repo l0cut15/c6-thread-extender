@@ -1,0 +1,19 @@
+# c6-thread-extender overlay: Seeed XIAO ESP32-C6 as a Matter-over-Thread FTD router.
+# Applied after sdkconfig.defaults and sdkconfig.defaults.c6_thread.
+
+# Full Thread Device, router-eligible (the whole point of the extender)
+CONFIG_OPENTHREAD_FTD=y
+CONFIG_OPENTHREAD_MTD=n
+CONFIG_OPENTHREAD_RADIO=n
+
+# OpenThread CLI behind the Matter shell ("matter esp ot_cli state", "matter esp ot_cli neighbor table", ...)
+# for checking role and link quality during coverage placement
+CONFIG_OPENTHREAD_CLI=y
+
+# XIAO ESP32-C6: 4 MB flash. LED (GPIO15), BOOT key (GPIO9) and the RF switch are defined in
+# boards/xiao_esp32c6/device.c (esp-matter device_hal), not by Kconfig.
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+
+# Console (logs and the `matter` shell) on native USB: the XIAO has no USB-UART bridge, so the default
+# UART0 console would leave the shell unreachable.
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
