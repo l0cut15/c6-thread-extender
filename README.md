@@ -80,18 +80,98 @@ To update a dependency, change the submodule commit or run
 `scripts/clean-env.sh idf.py -C app update-dependencies`. Rebuild, then commit the new `dependencies.lock` with the
 change.
 
-## Build and flash
+## Set up the build host (once)
 
-Always use the scripts. They run in a clean environment, because a shell with IDF 5.5 active breaks the v6.0 tools.
+You need a Linux computer (Ubuntu/Debian or Arch tested) with about **15 GB** free disk space and an internet
+connection for the first build. The Matter SDK is large.
+
+### System packages
+
+ESP-IDF's build tools and the Matter SDK's bootstrap need these packages.
+
+Ubuntu / Debian:
 
 ```bash
-git clone --recurse-submodules --shallow-submodules git@github.com:l0cut15/c6-thread-extender.git
-cd c6-thread-extender
-(cd esp-matter/connectedhomeip/connectedhomeip && ./scripts/checkout_submodules.py --platform esp32 linux --shallow)
-scripts/clean-env.sh install      # once
-scripts/build.sh
-scripts/flash.sh monitor          # PORT=/dev/serial/by-id/... to override
+sudo apt-get update
+sudo apt-get install -y git wget curl flex bison gperf python3 python3-venv python3-dev cmake ninja-build ccache \
+    libffi-dev libssl-dev dfu-util libusb-1.0-0 gcc g++ pkg-config unzip libdbus-1-dev libglib2.0-dev \
+    libavahi-client-dev libgirepository1.0-dev libcairo2-dev libreadline-dev
 ```
+
+Arch:
+
+```bash
+sudo pacman -S --needed git wget curl gcc make flex bison gperf python cmake ninja ccache dfu-util libusb \
+    pkgconf unzip dbus glib2 avahi gobject-introspection cairo readline
+```
+
+### uv and Python 3.12
+
+The scripts use Python 3.12, installed with [uv](https://docs.astral.sh/uv/). They don't touch your system
+Python. connectedhomeip's Python requirements do not resolve on 3.13 or later.
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh     # then open a new shell so ~/.local/bin is on PATH
+uv python install 3.12
+```
+
+### Serial port access
+
+Flashing and the console need access to the board's USB port. Log out and back in afterwards.
+
+```bash
+sudo usermod -aG dialout "$USER"     # Ubuntu / Debian
+sudo usermod -aG uucp "$USER"        # Arch
+```
+
+### Get the source, ESP-IDF and esp-matter included
+
+**ESP-IDF and esp-matter are not installed separately.** This repository pins ESP-IDF v6.0.2 and esp-matter
+1.6.1 as git submodules, so these commands download exactly the right versions into `esp-idf/` and `esp-matter/`.
+
+The Matter SDK (connectedhomeip, inside esp-matter) has submodules for every platform it supports. A plain
+`git clone --recurse-submodules` would download all of them, many gigabytes. These steps fetch only what an ESP32
+build needs:
+
+```bash
+git clone https://github.com/l0cut15/c6-thread-extender.git
+cd c6-thread-extender
+git submodule update --init --depth 1 esp-idf esp-matter
+git -C esp-idf submodule update --init --recursive --depth 1
+git -C esp-matter submodule update --init --depth 1
+(cd esp-matter/connectedhomeip/connectedhomeip && \
+    ./scripts/checkout_submodules.py --platform esp32 linux --shallow)
+```
+
+### Install the ESP-IDF and esp-matter tools
+
+```bash
+scripts/clean-env.sh install
+```
+
+This does two things, and takes about 20-30 minutes the first time:
+1. **ESP-IDF's installer** (`esp-idf/install.sh esp32c6`) downloads the RISC-V compiler toolchain and related
+   tools to `~/.espressif/`, and creates ESP-IDF's Python environment there.
+2. **esp-matter's installer** (`esp-matter/install.sh --no-host-tool`) bootstraps the Matter SDK's build
+   environment and installs its Python requirements. It skips the desktop host tools, which aren't needed.
+
+You run it once. Run it again only after changing the ESP-IDF or esp-matter version.
+
+**Why wrapper scripts:** ESP-IDF and esp-matter normally ask you to source `export.sh` from both in every shell.
+`scripts/clean-env.sh` does that for you in a clean environment (`env -i`, Python 3.12, this repo's SDKs only).
+So you never source them yourself, and an ESP-IDF version already active in your shell can't break the build.
+`scripts/build.sh` and `scripts/flash.sh` go through it.
+
+## Build and flash
+
+```bash
+scripts/build.sh                  # first build: several minutes
+scripts/flash.sh monitor          # finds the one attached ESP32 USB-JTAG board, or set PORT=/dev/serial/by-id/...
+```
+
+Connect the XIAO ESP32-C6 by USB-C. After flashing, the LED blinks slowly (ready to pair) and the console logs the
+pairing codes. Exit the monitor with `Ctrl+]`.
+
 
 ## Commission and check
 
