@@ -82,8 +82,11 @@ change.
 
 ## Set up the build host (once)
 
-You need a Linux computer (Ubuntu/Debian or Arch tested) with about **15 GB** free disk space and an internet
-connection for the first build. The Matter SDK is large.
+You need a Linux computer with about **15 GB** free disk space and an internet connection for the first build.
+Tested on Ubuntu 24.04 and Arch Linux; other Debian-based distributions should work with the same packages.
+
+Most of the space is the Matter SDK. Measured on a clean build: the source tree is about 8 GB (6.5 GB of it
+esp-matter), the tools in `~/.espressif/` about 3.5 GB, and the build output about 2 GB.
 
 ### System packages
 
@@ -149,7 +152,7 @@ git -C esp-matter submodule update --init --depth 1
 scripts/clean-env.sh install
 ```
 
-This does two things, and takes about 20-30 minutes the first time:
+This does two things:
 1. **ESP-IDF's installer** (`esp-idf/install.sh esp32c6`) downloads the RISC-V compiler toolchain and related
    tools to `~/.espressif/`, and creates ESP-IDF's Python environment there.
 2. **esp-matter's installer** (`esp-matter/install.sh --no-host-tool`) bootstraps the Matter SDK's build
@@ -164,8 +167,12 @@ So you never source them yourself, and an ESP-IDF version already active in your
 
 ## Build and flash
 
+How long the first run takes depends mostly on your internet connection. A clean Ubuntu 24.04 machine (32 cores,
+fast connection) took 14-18 minutes from a bare system to a finished build: packages 1-3 minutes, source 4-5
+minutes, `install` 8 minutes, build under 2 minutes. Later builds are incremental.
+
 ```bash
-scripts/build.sh                  # first build: several minutes
+scripts/build.sh
 scripts/flash.sh monitor          # finds the one attached ESP32 USB-JTAG board, or set PORT=/dev/serial/by-id/...
 ```
 
