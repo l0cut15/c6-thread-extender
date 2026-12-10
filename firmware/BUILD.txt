@@ -1,0 +1,7 @@
+image:       c6_thread_extender.bin
+source:      e1caa2b6e64b5f1388411850b1154b19d8a1ab3a (2026-12-10)
+esp-idf:     v6.0.2
+esp-matter:  af09616
+built:       2026-12-10T11:18Z
+project:     c6_thread_extender 1.0
+chip:        esp32c6, 4 MB flash

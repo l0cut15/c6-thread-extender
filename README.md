@@ -63,6 +63,32 @@ Consequences:
 - Per-device codes would need a factory-data partition generated with `esp-matter-mfg-tool`. It is not done;
   it would still use the test certificate.
 
+## Flash the prebuilt firmware (no toolchain)
+
+`firmware/` holds a ready-built image of this repo (`firmware/BUILD.txt` names the exact source commit and SDK
+versions). Flashing it needs neither ESP-IDF nor esp-matter: only [uv](https://docs.astral.sh/uv/), which fetches
+a pinned esptool 5.x, or esptool 5.x on `PATH`, plus serial access (see "Serial port access" below).
+
+```bash
+git clone https://github.com/l0cut15/c6-thread-extender   # submodules not needed
+cd c6-thread-extender
+scripts/flash-prebuilt.sh --erase    # new or reused board: wipe the whole flash, then flash
+scripts/flash-prebuilt.sh            # update a paired unit: keeps its pairings and Thread network
+```
+
+Connect the XIAO ESP32-C6 by USB-C first. The script checks `firmware/SHA256SUMS`, finds the one attached ESP32 USB-JTAG
+board (or set `PORT=/dev/serial/by-id/...`), and writes the bootloader, partition table, OTA data and app at the
+offsets in `firmware/flash_args`. Without the script, from inside `firmware/`:
+`esptool --chip esp32c6 -p PORT write-flash $(cat flash_args)`. After flashing, the LED blinks slowly (ready to pair); pair it as
+described below.
+
+The image holds no secrets, only esp-matter's public test credentials (the pairing code above). A paired unit's
+flash does hold your Thread network key and its fabric keys, because flash encryption is off. Use `--erase` (or a
+factory reset) before giving a unit away or reusing it.
+
+To refresh `firmware/` after a source change: commit the change, run `scripts/build.sh && scripts/release.sh`,
+then commit `firmware/`.
+
 ## Dependencies
 
 Every dependency is pinned, so a fresh clone builds the same firmware:
@@ -242,6 +268,7 @@ Apple TV.
 | One short blink that never turns solid | Attached as a child but not promoted; normal for up to ~2 min. If it lasts, the network may already have enough routers nearby |
 | Apple Home "setting up" for a long time | The device is often already commissioned; give it 2 min, then look for the accessory in Home |
 | HA "failed to add device" | Turn on `enable_test_net_dcl` in the Matter Server add-on (see above) |
+| Removed from Home but not found when adding it again | Removing it from Apple Home can leave Apple's second (keychain) fabric on the unit, so it does not advertise for pairing. Factory-reset it (hold BOOT 5 s), then add it |
 | Start over | Hold BOOT for 5 s (factory reset), remove the accessory from Home, pair again |
 
 ## License
