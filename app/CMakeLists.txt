@@ -85,3 +85,8 @@ idf_build_set_property(C_COMPILE_OPTIONS "-Os" APPEND)
 # For RISCV chips, project_include.cmake sets -Wno-format, but does not clear various
 # flags that depend on -Wformat
 idf_build_set_property(COMPILE_OPTIONS "-Wno-format-nonliteral;-Wno-format-security" APPEND)
+
+# Strip this checkout's absolute path from __FILE__ strings (esp-matter asserts, logs), so committed firmware
+# images (firmware/) do not carry the build host's home directory and builds match across checkouts.
+get_filename_component(REPO_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
+idf_build_set_property(COMPILE_OPTIONS "-ffile-prefix-map=${REPO_ROOT}=." APPEND)
